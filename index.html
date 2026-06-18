@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Clínico Odontológico Profesional - ProPrint v5</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #f0f4f8;
+    margin: 0;
+    color: #2c3e50;
+}
+
+/* HEADER Y NAV */
+header {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: white;
+    padding: 20px 30px;
+    font-size: 24px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+nav {
+    background: #ffffff;
+    padding: 14px 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+nav button {
+    margin-right: 10px;
+    padding: 10px 20px;
+    border: none;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: 0.3s;
+}
+nav button:hover { background: #1d4ed8; }
+
+.container { padding: 30px; max-width: 1600px; margin: auto; }
+
+.section {
+    background: white;
+    padding: 30px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+}
+h2 { margin-top: 0; margin-bottom: 20px; color: #1e3a8a; }
+h3 { margin-bottom: 15px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; color: #334155; }
+
+/* GRILLAS FORMULARIOS */
+.form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+    background: #f8fafc;
+}
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #3b82f6;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+/* CHECKBOXES ANAMNESIS */
+.checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    margin-top: 10px;
+}
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.checkbox-item input { width: auto; margin: 0; }
+
+/* BOTONES CONTROL INTERFAZ */
+.saveBtn { background: #10b981; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; margin-left: 8px; transition: 0.2s; }
+.saveBtn:hover { background: #059669; }
+.printBtn { background: #8b5cf6; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; margin-left: 8px; transition: 0.2s; }
+.printBtn:hover { background: #7c3aed; }
+.cancelBtn { background: #ef4444; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; margin-left: 8px; transition: 0.2s; }
+.cancelBtn:hover { background: #dc2626; }
+
+.newBtn { background: #3b82f6; color: white; padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; margin-bottom: 15px; font-size: 14px; }
+.search { width: 320px; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 15px; background: white; }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: white; }
+table, th, td { border: 1px solid #e2e8f0; }
+th { background: #f1f5f9; padding: 12px; font-weight: 600; color: #475569; }
+td { padding: 10px; text-align: center; }
+
+/* TABS */
+.tabs { margin-bottom: 20px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; }
+.tabs button { padding: 11px 18px; margin-right: 5px; border: none; background: #e2e8f0; border-radius: 6px 6px 0 0; cursor: pointer; font-size: 14px; font-weight: 500; transition: 0.2s; }
+.tabs button.active-tab { background: #3b82f6; color: white; }
+
+.tabSection { display: none; }
+
+/* PERIODONTOGRAMA */
+.perio-container { overflow-x: auto; padding: 20px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
+.arcada-row { display: flex; flex-wrap: nowrap; gap: 10px; min-width: 1500px; padding-bottom: 15px; }
+.diente-card { background: white; border: 1px solid #cbd5e1; border-radius: 8px; width: 92px; flex-shrink: 0; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); display: flex; flex-direction: column; overflow: hidden; }
+.diente-header { background: #2c3e50; color: white; font-weight: bold; padding: 6px 0; font-size: 14px; }
+.diente-grafico-box { padding: 10px 0; background: #ffffff; border-bottom: 1px solid #f1f5f9; display: flex; flex-direction: column; align-items: center; }
+.diente-svg-cara { width: 45px; height: 45px; cursor: pointer; }
+.diente-svg-cara path { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; transition: fill 0.2s; }
+.diente-svg-cara path.active { fill: #ef4444 !important; }
+.diente-inputs { padding: 8px 6px; font-size: 11px; }
+.label-perio { font-size: 10px; color: #64748b; text-transform: uppercase; margin: 6px 0 3px 0; font-weight: bold; text-align: center; }
+.input-group-perio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.input-group-perio input[type="number"] { width: 100%; height: 26px; padding: 2px 0; margin: 0; font-size: 12px; text-align: center; border: 1px solid #cbd5e1; border-radius: 4px; -moz-appearance: textfield; box-sizing: border-box; }
+.input-group-perio input[type="number"]::-webkit-outer-spin-button, .input-group-perio input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ps-input { background-color: #ffffff; }
+.mg-input { background-color: #f8fafc; color: #1e293b; }
+.nic-input { background-color: #e2e8f0; font-weight: bold; color: #0f172a; border-color: #cbd5e1 !important; }
+.check-box-perio { display: flex; justify-content: space-around; align-items: center; margin-top: 10px; border-top: 1px dashed #e2e8f0; padding-top: 8px; }
+.check-box-perio label { font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 3px; }
+.check-box-perio input[type="checkbox"] { margin: 0; width: auto; height: auto; cursor: pointer; }
+
+.resumen-calculos { margin-top: 20px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 15px 20px; border-radius: 8px; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 15px; }
+.calculo-item { text-align: center; font-weight: 500; color: #334155; }
+.calculo-item span { display: block; font-size: 24px; font-weight: bold; color: #1d4ed8; margin-top: 5px; }
+
+/* CONSENTIMIENTO FIRMAS */
+.firma-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    margin-top: 40px;
+    text-align: center;
+}
+.linea-firma {
+    border-top: 1px solid #475569;
+    margin-top: 60px;
+    padding-top: 10px;
+    font-size: 14px;
+    color: #334155;
+}
+
+#totalPacientes { font-size: 54px; color: #3b82f6; font-weight: bold; margin: 10px 0; }
+
+
+/* ==========================================
+   REINGENIERÍA EXCLUSIVA PARA IMPRESIÓN LIMPIA
+   ========================================== */
+@media print {
+    @page {
+        size: letter;
+        margin: 15mm 15mm 15mm 15mm;
+    }
+    
+    body { 
+        background: #ffffff !important; 
+        color: #000000 !important; 
+        font-size: 12px !important; 
+    }
+    
+    header, nav, .tabs, button, .saveBtn, .printBtn, .cancelBtn, .newBtn, .search, #menuPacientes, #estadisticas, .header-control-bar {
+        display: none !important; 
+    }
+    
+    .container { 
+        padding: 0 !important; 
+        max-width: 100% !important; 
+    }
+    
+    .section { 
+        display: block !important;
+        box-shadow: none !important; 
+        padding: 0 !important; 
+        margin-bottom: 0 !important;
+        border-radius: 0 !important;
+        break-before: page !important; 
+        page-break-before: always !important;
+    }
+
+    #ficha {
+        break-before: avoid !important;
+        page-break-before: avoid !important;
+    }
+    
+    .ocultar-print {
+        display: none !important;
+    }
+    
+    .tabSection { 
+        display: block !important; 
+    }
+    
+    input, select, textarea {
+        background: transparent !important;
+        border: none !important;
+        border-bottom: 1px solid #94a3b8 !important;
+        border-radius: 0 !important;
+        padding: 4px 0 !important;
+        margin-top: 2px !important;
+        margin-bottom: 10px !important;
+        font-size: 13px !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+    }
+    
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    
+    .perio-container {
+        overflow: visible !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+    }
+    
+    .arcada-row {
+        min-width: auto !important;
+        display: grid !important;
+        grid-template-columns: repeat(16, 1fr) !important; 
+        gap: 2px !important;
+        padding-bottom: 5px !important;
+    }
+    
+    .diente-card {
+        width: auto !important; 
+        border: 1px solid #94a3b8 !important;
+        font-size: 10px !important;
+    }
+    
+    .diente-header {
+        background: #334155 !important;
+        padding: 2px 0 !important;
+    }
+    
+    .diente-inputs {
+        padding: 2px !important;
+    }
+
+    .label-perio {
+        font-size: 8px !important;
+        margin: 2px 0 1px 0 !important;
+    }
+
+    .input-group-perio input[type="number"] {
+        height: 18px !important;
+        font-size: 10px !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+    }
+    
+    .resumen-calculos {
+        margin-top: 15px !important;
+        background: #f1f5f9 !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 10px !important;
+    }
+    
+    .calculo-item span {
+        font-size: 18px !important;
+    }
+
+    textarea {
+        min-height: 60px !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    DentalCloud Pro - Sistema Odontológico Profesional
+</header>
+
+<nav>
+    <button onclick="mostrarMenu()">Pacientes</button>
+    <button onclick="nuevaHistoria()">Registrar Nueva Historia Clínica</button>
+    <button onclick="mostrarEstadisticas()">Estadísticas</button>
+</nav>
+
+<div class="container">
+
+    <div id="menuPacientes">
+        <h2>Pacientes Registrados en el Sistema</h2>
+        <input class="search" placeholder="Buscar paciente por nombre..." onkeyup="buscarPaciente(this.value)">
+        <button class="newBtn" onclick="nuevaHistoria()">+ Nueva Historia Clínica</button>
+        <table id="tablaPacientes">
+            <thead>
+                <tr>
+                    <th>No. Expediente</th>
+                    <th>Nombre Completo</th>
+                    <th>Edad</th>
+                    <th>Teléfono</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="estadisticas" style="display:none">
+        <div class="section">
+            <h2>Panel Clínico de Control</h2>
+            <p>Historias Clínicas Activas en la Base de Datos:</p>
+            <h1 id="totalPacientes">0</h1>
+        </div>
+    </div>
+
+    <div id="historiaClinica" style="display:none">
+        <div class="header-control-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: #ffffff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+            <h2 style="margin:0; font-size:20px;">Expediente Clínico Odontológico Integral</h2>
+            <div>
+                <button class="saveBtn" onclick="guardarPaciente()">💾 Guardar Expediente</button>
+                <button class="printBtn" onclick="window.print()">🖨️ Imprimir Todo</button>
+                <button class="cancelBtn" onclick="cancelarHistoria()">❌ Descartar Cambios</button>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button id="btn-ficha" onclick="mostrarTab('ficha')">1. Ficha de Identificación</button>
+            <button id="btn-gineco" onclick="mostrarTab('gineco')">2. Control Ginecobstétrico (Mujeres)</button>
+            <button id="btn-anamnesis" onclick="mostrarTab('anamnesis')">3. Anamnesis Médica</button>
+            <button id="btn-exploracion" onclick="mostrarTab('exploracion')">4. Exploración y Signos</button>
+            <button id="btn-periodontograma" onclick="mostrarTab('periodontograma')">5. Periodontograma</button>
+            <button id="btn-diagnostico" onclick="mostrarTab('diagnostico')">6. Diagnóstico e Informe</button>
+            <button id="btn-tratamiento" onclick="mostrarTab('tratamiento')">7. Plan e Historial</button>
+            <button id="btn-consentimiento" onclick="mostrarTab('consentimiento')">8. Consentimiento Informado</button>
+        </div>
+
+        <div id="ficha" class="tabSection section">
+            <h3>Ficha de Identificación del Paciente</h3>
+            <div class="form-grid-3">
+                <div class="form-group"><label>Número de Expediente / Folio</label><input id="folio" readonly style="background:#e2e8f0; font-weight:bold; color:#1e3a8a;" placeholder="Cargando..."></div>
+                <div class="form-group"><label>Nombre Completo</label><input id="nombre" placeholder="Apellidos y Nombres"></div>
+                <div class="form-group"><label>Edad</label><input id="edad" type="number"></div>
+            </div>
+            <div class="form-grid-3">
+                <div class="form-group"><label>Género Biológico</label>
+                    <select id="sexo" onchange="evaluarSexoPaciente()"><option value="Masculino">Masculino</option><option value="Femenino">Femenino</option><option value="Otro">Otro</option></select>
+                </div>
+                <div class="form-group"><label>Fecha de Nacimiento</label><input type="date" id="fechaNac"></div>
+                <div class="form-group"><label>Grupo Sanguíneo y Factor Rh</label>
+                    <select id="tipoSangre">
+                        <option>O +</option><option>O -</option><option>A +</option><option>A -</option>
+                        <option>B +</option><option>B -</option><option>AB +</option><option>AB -</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grid-3">
+                <div class="form-group"><label>Teléfono</label><input id="telefono"></div>
+                <div class="form-group"><label>Correo Electrónico</label><input type="email" id="correo"></div>
+                <div class="form-group"><label>Ocupación</label><input id="ocupacion"></div>
+            </div>
+            <div class="form-grid-3">
+                <div class="form-group"><label style="color: #ef4444; font-weight: bold;">Alergias Críticas Conocidas</label><input id="alergias" placeholder="Medicamentos, látex, anestésicos..."></div>
+                <div class="form-group"><label>Contacto de Emergencia</label><input id="contactoEmergencia"></div>
+                <div class="form-group"><label>Teléfono de Emergencia</label><input id="telefonoEmergencia"></div>
+            </div>
+        </div>
+
+        <div id="gineco" class="tabSection section">
+            <h3>Historial Ginecobstétrico y Alertas Clínicas</h3>
+            <div class="form-grid-3">
+                <div class="form-group">
+                    <label style="font-weight: bold; color: #db2777;">¿Se encuentra actualmente embarazada?</label>
+                    <select id="embarazada" onchange="toggleEmbarazoCampos()">
+                        <option value="No">No</option>
+                        <option value="Si">Sí, en estado de gestación</option>
+                        <option value="Duda">Sospecha de embarazo / Por confirmar</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Semanas de Gestación Actuales</label><input type="number" id="semanasGesta" placeholder="Ej: 16 semanas" disabled></div>
+                <div class="form-group">
+                    <label>Trimestre de Embarazo</label>
+                    <select id="trimestreGesta" disabled>
+                        <option value="N/A">N/A</option>
+                        <option value="1">Primer Trimestre (Fase crítica de organogénesis)</option>
+                        <option value="2">Segundo Trimestre (Periodo ideal para operatoria dental)</option>
+                        <option value="3">Tercer Trimestre (Posicionamiento supino controlado)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grid-3">
+                <div class="form-group"><label>Médico Ginecobstetra Tratante</label><input id="nombreGineco" placeholder="Nombre del especialista"></div>
+                <div class="form-group"><label>Teléfono de Contacto del Ginecólogo</label><input id="telGineco" placeholder="Para interconsulta médica directa"></div>
+                <div class="form-group">
+                    <label>¿Usa anticonceptivos orales u hormonales?</label>
+                    <select id="anticonceptivos"><option>No</option><option>Sí, orales</option><option>Sí, inyectables / implante</option></select>
+                </div>
+            </div>
+            <div class="checkbox-grid" style="background: #fdf2f8; border-color: #fbcfe8;">
+                <label style="font-weight: bold; color: #be185d; grid-column: 1/-1;">Complicaciones / Riesgos Gestacionales Evaluados:</label>
+                <label class="checkbox-item"><input type="checkbox" id="preeclampsia"> Hipertensión en Embarazo (Preeclampsia)</label>
+                <label class="checkbox-item"><input type="checkbox" id="diabetesGesta"> Diabetes Gestacional</label>
+                <label class="checkbox-item"><input type="checkbox" id="gingivitisEstro"> Gingivitis del Embarazo (Por hormonas)</label>
+                <label class="checkbox-item"><input type="checkbox" id="epulisGesta"> Épulis Gravídico (Granuloma piógeno)</label>
+            </div>
+        </div>
+
+        <div id="anamnesis" class="tabSection section">
+            <h3>Antecedentes Patológicos y de Salud General</h3>
+            <label>Motivo Principal de la Consulta Dental</label>
+            <textarea id="motivo" placeholder="Describa textualmente lo que refiere el paciente..."></textarea>
+            
+            <label>Marque los antecedentes patológicos sistémicos presentes:</label>
+            <div class="checkbox-grid">
+                <label class="checkbox-item"><input type="checkbox" class="patologia"> Hipertensión Arterial</label>
+                <label class="checkbox-item"><input type="checkbox" class="patologia"> Diabetes Mellitus</label>
+                <label class="checkbox-item"><input type="checkbox" class="patologia"> Cardiopatías / Soplos</label>
+                <label class="checkbox-item"><input type="checkbox" class="patologia"> Trastornos de la Coagulación</label>
+                <label class="checkbox-item"><input type="checkbox" class="patologia"> VIH / SIDA</label>
+                <label class="checkbox-item"><input type="checkbox" class="patologia"> Hepatitis (A, B, C)</label>
+                <label class="checkbox-item"><input type="checkbox" class="patologia"> Insuficiencia Renal</label>
+                <label class="checkbox-item"><input type="checkbox" class="patologia"> Epilepsia / Convulsiones</label>
+                <label class="checkbox-item"><input type="checkbox" class="patologia"> Cáncer / Quimioterapia</label>
+            </div>
+
+            <div class="form-grid-3" style="margin-top: 15px;">
+                <div class="form-group"><label>¿Toma medicamentos actualmente? (Especificar dosis)</label><textarea id="medicamentos"></textarea></div>
+                <div class="form-group"><label>¿Ha tenido complicaciones con anestesia local u odontológica anterior?</label><textarea id="compAnestesia"></textarea></div>
+                <div class="form-group"><label>¿Ha presentado sangrado inusual o prolongado en cirugías/extracciones?</label><textarea id="sangradoAnormal"></textarea></div>
+            </div>
+        </div>
+
+        <div id="exploracion" class="tabSection section">
+            <h3>Evaluación Clínica de Signos Vitales</h3>
+            <div class="form-grid-3">
+                <div class="form-group"><label>Tensión Arterial (mmHg)</label><input id="ta" placeholder="Ej: 120/80"></div>
+                <div class="form-group"><label>Frecuencia Cardiaca (ppm)</label><input id="fc" placeholder="Ej: 72"></div>
+                <div class="form-group"><label>Frecuencia Respiratoria (rpm)</label><input id="fr" placeholder="Ej: 16"></div>
+            </div>
+            <div class="form-grid-3">
+                <div class="form-group"><label>Temperatura (°C)</label><input id="temp" placeholder="Ej: 36.5"></div>
+                <div class="form-group"><label>Saturación de Oxígeno (%)</label><input id="sat" placeholder="Ej: 98%"></div>
+                <div class="form-group"><label>Estado de Mucosas y Tejidos Blandos</label><input id="blandos" placeholder="Lengua, paladar, encías..."></div>
+            </div>
+        </div>
+
+        <div id="periodontograma" class="tabSection section">
+            <h3>Periodontograma Clínico</h3>
+            <div class="perio-container">
+                <div style="font-weight: bold; margin-bottom: 8px; color:#1e293b; font-size:14px;">Arcada Superior (Vestibular/Palatino)</div>
+                <div class="arcada-row" id="arcadaSuperior"></div>
+                
+                <div style="margin: 15px 0; border-top: 2px dashed #cbd5e1;"></div>
+                
+                <div style="font-weight: bold; margin-bottom: 8px; color:#1e293b; font-size:14px;">Arcada Inferior (Vestibular/Lingual)</div>
+                <div class="arcada-row" id="arcadaInferior"></div>
+                
+                <div class="resumen-calculos">
+                    <div class="calculo-item">Porcentaje de Sangrado (SS) <span id="calcSangrado">0%</span></div>
+                    <div class="calculo-item">Profundidad de Sondaje Media <span id="calcPSMedia">0.0 mm</span></div>
+                    <div class="calculo-item">NIC Máximo Detectado <span id="calcNICMax">0 mm</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="diagnostico" class="tabSection section">
+            <h3>Diagnósticos del Paciente</h3>
+            <label>Diagnóstico Sistémico</label>
+            <textarea id="diagSistemico" placeholder="Condición médica general que altere el tratamiento..."></textarea>
+            <label>Diagnóstico Dental y de Tejidos Duros</label>
+            <textarea id="diagDental" placeholder="Caries dentales, fracturas, restauraciones desajustadas..."></textarea>
+            <label>Diagnóstico Periodontal</label>
+            <textarea id="diagPeriodontal" placeholder="Salud gingival, gingivitis, periodontitis estadios..."></textarea>
+            <label>Pronóstico General</label>
+            <select id="pronostico">
+                <option>Favorable</option><option>Reservado</option><option>Desfavorable</option>
+            </select>
+        </div>
+
+        <div id="tratamiento" class="tabSection section">
+            <h3>Plan de Tratamiento y Fase de Ejecución</h3>
+            <div class="form-grid-3">
+                <div class="form-group"><label>Fase I: Higiénica y Preventiva</label><textarea id="fase1"></textarea></div>
+                <div class="form-group"><label>Fase II: Quirúrgica y Operatoria</label><textarea id="fase2"></textarea></div>
+                <div class="form-group"><label>Fase III: Rehabilitación y Prótesis</label><textarea id="fase3"></textarea></div>
+            </div>
+        </div>
+
+        <div id="consentimiento" class="tabSection section">
+            <h3>Consentimiento Informado para Tratamiento Odontológico</h3>
+            
+            <div style="text-align: justify; line-height: 1.6; background: #fafafa; border: 1px solid #cbd5e1; padding: 25px; border-radius: 8px; font-size: 14px; color: #1e293b;">
+                <p><strong>DECLARACIÓN DEL PACIENTE Y APODERADO LEGAL:</strong></p>
+                <p>Por medio del presente documento, yo, en pleno uso de mis facultades mentales, reconozco que he solicitado los servicios profesionales del <strong>C.D. Adrian Adair Gonzalez Mercado</strong> y del equipo clínico asignado, para la realización de los diagnósticos, tratamientos operatorios, quirúrgicos, periodontales y preventivos correspondientes.</p>
+                
+                <p>Manifiesto explícitamente que el médico tratante me ha explicado de manera clara, comprensible y oportuna la naturaleza del tratamiento, los objetivos esperados, así como las alternativas viables de atención. Comprendo plenamente que la práctica clínica odontológica conlleva ciertos riesgos inherentes: inflamación temporal, dolor posoperatorio, sensibilidad dental o reacciones secundarias asociadas al uso de anestésicos locales.</p>
+                
+                <div class="checkbox-item" style="margin-top: 20px; background: #eef2f7; padding: 10px; border-radius: 6px;">
+                    <input type="checkbox" id="aceptaCheck"> 
+                    <label style="font-weight: bold; cursor:pointer;" for="aceptaCheck"> Consiento, estoy de acuerdo y firmo de conformidad el tratamiento propuesto.</label>
+                </div>
+
+                <div class="firma-container">
+                    <div class="form-group">
+                        <div class="linea-firma">Firma de Conformidad del Paciente o Tutor</div>
+                    </div>
+                    <div class="form-group">
+                        <div class="linea-firma">C.D. Adrian Adair Gonzalez Mercado<br>Médico Tratante</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+let pacienteEditando = null;
+
+const dSuperiores = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
+const dInferiores = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
+
+function evaluarSexoPaciente() {
+    let sexo = document.getElementById("sexo").value;
+    let btnGineco = document.getElementById("btn-gineco");
+    let seccionGineco = document.getElementById("gineco");
+
+    if (sexo === "Masculino") {
+        btnGineco.style.display = "none";
+        seccionGineco.classList.add("ocultar-print");
+    } else {
+        btnGineco.style.display = "inline-block";
+        seccionGineco.classList.remove("ocultar-print");
+    }
+}
+
+function toggleEmbarazoCampos() {
+    let estaEmbarazada = document.getElementById("embarazada").value;
+    let semanasInput = document.getElementById("semanasGesta");
+    let trimestreSelect = document.getElementById("trimestreGesta");
+
+    if (estaEmbarazada === "Si") {
+        semanasInput.disabled = false;
+        trimestreSelect.disabled = false;
+    } else {
+        semanasInput.disabled = true;
+        semanasInput.value = "";
+        trimestreSelect.disabled = true;
+        trimestreSelect.value = "N/A";
+    }
+}
+
+function generarPerio() {
+    const contenedorSup = document.getElementById("arcadaSuperior");
+    const contenedorInf = document.getElementById("arcadaInferior");
+    contenedorSup.innerHTML = "";
+    contenedorInf.innerHTML = "";
+
+    dSuperiores.forEach(d => contenedorSup.appendChild(crearTarjetaDiente(d)));
+    dInferiores.forEach(d => contenedorInf.appendChild(crearTarjetaDiente(d)));
+}
+
+function crearTarjetaDiente(numero) {
+    let div = document.createElement("div");
+    div.className = "diente-card";
+    div.setAttribute("data-diente", numero);
+
+    div.innerHTML = `
+        <div class="diente-header">${numero}</div>
+        <div class="diente-grafico-box">
+            <svg class="diente-svg-cara" viewBox="0 0 40 40">
+                <path d="M0,0 L40,0 L30,10 L10,10 Z" onclick="toggleCara(this)" data-cara="V" title="Vestibular / Palatino"></path>
+                <path d="M0,0 L10,10 L10,30 L0,40 Z" onclick="toggleCara(this)" data-cara="M" title="Mesial"></path>
+                <path d="M10,10 L30,10 L30,30 L10,30 Z" onclick="toggleCara(this)" data-cara="O" title="Oclusal / Incisal"></path>
+                <path d="M40,0 L40,40 L30,30 L30,10 Z" onclick="toggleCara(this)" data-cara="D" title="Distal"></path>
+                <path d="M0,40 L10,30 L30,30 L40,40 Z" onclick="toggleCara(this)" data-cara="L" title="Lingual"></path>
+            </svg>
+            <select style="font-size:10px; margin: 5px 0 0 0; padding:2px; width:85%;" class="estado-general" onchange="calcularLogica()">
+                <option value="S">Sano</option><option value="C">Caries</option><option value="A">Ausente</option><option value="E">Endo</option>
+            </select>
+        </div>
+        <div class="diente-inputs">
+            <div class="label-perio">PS (Sondaje)</div>
+            <div class="input-group-perio">
+                <input type="number" class="ps-input" value="0" min="0" max="9" oninput="calcularLogica()">
+                <input type="number" class="ps-input" value="0" min="0" max="9" oninput="calcularLogica()">
+                <input type="number" class="ps-input" value="0" min="0" max="9" oninput="calcularLogica()">
+            </div>
+            <div class="label-perio">MG (Margen)</div>
+            <div class="input-group-perio">
+                <input type="number" class="mg-input" value="0" min="-5" max="5" oninput="calcularLogica()">
+                <input type="number" class="mg-input" value="0" min="-5" max="5" oninput="calcularLogica()">
+                <input type="number" class="mg-input" value="0" min="-5" max="5" oninput="calcularLogica()">
+            </div>
+            <div class="label-perio">NIC (Nivel)</div>
+            <div class="input-group-perio">
+                <input type="number" class="nic-input" value="0" readonly>
+                <input type="number" class="nic-input" value="0" readonly>
+                <input type="number" class="nic-input" value="0" readonly>
+            </div>
+            <div class="check-box-perio">
+                <label><span style="color:#ef4444;">S</span><input type="checkbox" class="sangrado-chk" onchange="calcularLogica()"></label>
+                <label><span style="color:#f59e0b;">M</span><input type="checkbox" class="movilidad-chk"></label>
+            </div>
+        </div>
+    `;
+    return div;
+}
+
+function toggleCara(elemento) {
+    elemento.classList.toggle("active");
+}
+
+function calcularLogica() {
+    let tarjetas = document.querySelectorAll(".diente-card");
+    let totalSitios = 0, sitiosSangrantes = 0, sumaPS = 0, nicMax = 0;
+
+    tarjetas.forEach(card => {
+        let psInputs = card.querySelectorAll(".ps-input");
+        let mgInputs = card.querySelectorAll(".mg-input");
+        let nicInputs = card.querySelectorAll(".nic-input");
+        let sangradoChk = card.querySelector(".sangrado-chk");
+
+        for (let i = 0; i < 3; i++) {
+            let psVal = parseInt(psInputs[i].value) || 0;
+            let mgVal = parseInt(mgInputs[i].value) || 0;
+            let nicVal = psVal + mgVal;
+            nicInputs[i].value = nicVal;
+
+            sumaPS += psVal;
+            totalSitios++;
+            if (nicVal > nicMax) nicMax = nicVal;
+        }
+        if (sangradoChk && sangradoChk.checked) sitiosSangrantes += 3;
+    });
+
+    let pctSangrado = totalSitios > 0 ? Math.round((sitiosSangrantes / totalSitios) * 100) : 0;
+    let promedioPS = totalSitios > 0 ? (sumaPS / totalSitios).toFixed(1) : "0.0";
+
+    document.getElementById("calcSangrado").innerText = pctSangrado + "%";
+    document.getElementById("calcPSMedia").innerText = promedioPS + " mm";
+    document.getElementById("calcNICMax").innerText = nicMax + " mm";
+}
+
+function mostrarTab(tab) {
+    document.querySelectorAll(".tabSection").forEach(s => s.style.display = "none");
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active-tab"));
+    document.getElementById(tab).style.display = "block";
+    document.getElementById("btn-" + tab).classList.add("active-tab");
+}
+
+function nuevaHistoria() {
+    document.getElementById("menuPacientes").style.display = "none";
+    document.getElementById("estadisticas").style.display = "none";
+    document.getElementById("historiaClinica").style.display = "block";
+    
+    // LOGICA DE CONTADOR SECUENCIAL AUTOMÁTICO (Inicia en 1 y va de 1 en 1)
+    let pacientes = JSON.parse(localStorage.getItem("pacientes")) || [];
+    let siguienteNumero = 1;
+    if(pacientes.length > 0) {
+        // Busca el folio más alto guardado para seguir la secuencia sin saltos
+        let codigos = pacientes.map(p => parseInt(p.folio) || 0);
+        siguienteNumero = Math.max(...codigos) + 1;
+    }
+    
+    document.getElementById("folio").value = siguienteNumero;
+    document.getElementById("nombre").value = "";
+    document.getElementById("edad").value = "";
+    document.getElementById("telefono").value = "";
+    document.getElementById("sexo").value = "Masculino";
+    evaluarSexoPaciente();
+    mostrarTab("ficha");
+}
+
+function mostrarMenu() {
+    document.getElementById("menuPacientes").style.display = "block";
+    document.getElementById("historiaClinica").style.display = "none";
+    document.getElementById("estadisticas").style.display = "none";
+    cargarPacientes();
+}
+
+function mostrarEstadisticas() {
+    document.getElementById("menuPacientes").style.display = "none";
+    document.getElementById("historiaClinica").style.display = "none";
+    document.getElementById("estadisticas").style.display = "block";
+    let pacientes = JSON.parse(localStorage.getItem("pacientes")) || [];
+    document.getElementById("totalPacientes").innerText = pacientes.length;
+}
+
+function guardarPaciente() {
+    let folio = document.getElementById("folio").value;
+    let nombre = document.getElementById("nombre").value;
+    let edad = document.getElementById("edad").value;
+    let telefono = document.getElementById("telefono").value;
+    let sexo = document.getElementById("sexo").value;
+
+    if(!nombre) { alert("Debe especificar al menos el nombre del paciente."); return; }
+
+    let pacientes = JSON.parse(localStorage.getItem("pacientes")) || [];
+
+    if (pacienteEditando !== null) {
+        pacientes[pacienteEditando] = { folio, nombre, edad, telefono, sexo };
+        pacienteEditando = null;
+    } else {
+        pacientes.push({ folio, nombre, edad, telefono, sexo });
+    }
+
+    localStorage.setItem("pacientes", JSON.stringify(pacientes));
+    alert("Expediente de paciente almacenado correctamente.");
+    mostrarMenu();
+}
+
+function cargarPacientes() {
+    let pacientes = JSON.parse(localStorage.getItem("pacientes")) || [];
+    let tbody = document.querySelector("#tablaPacientes tbody");
+    tbody.innerHTML = "";
+
+    // Ordenar los pacientes por número de expediente de menor a mayor
+    pacientes.sort((a, b) => (parseInt(a.folio) || 0) - (parseInt(b.folio) || 0));
+    localStorage.setItem("pacientes", JSON.stringify(pacientes));
+
+    pacientes.forEach((p, index) => {
+        let fila = document.createElement("tr");
+        fila.innerHTML = `
+            <td><strong>Exp. N° ${p.folio || 'N/A'}</strong></td>
+            <td><strong>${p.nombre}</strong></td>
+            <td>${p.edad} años</td>
+            <td>${p.telefono}</td>
+            <td>
+                <button onclick="editarPaciente(${index})" style="background:#f59e0b; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Ver/Editar</button>
+                <button onclick="eliminarPaciente(${index})" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; margin-left:5px;">Eliminar</button>
+            </td>
+        `;
+        tbody.appendChild(fila);
+    });
+}
+
+function buscarPaciente(texto) {
+    let filas = document.querySelectorAll("#tablaPacientes tbody tr");
+    filas.forEach(f => {
+        let nombre = f.children[1].innerText.toLowerCase();
+        f.style.display = nombre.includes(texto.toLowerCase()) ? "" : "none";
+    });
+}
+
+function editarPaciente(index) {
+    let pacientes = JSON.parse(localStorage.getItem("pacientes")) || [];
+    let p = pacientes[index];
+    
+    document.getElementById("folio").value = p.folio || '';
+    document.getElementById("nombre").value = p.nombre;
+    document.getElementById("edad").value = p.edad;
+    document.getElementById("telefono").value = p.telefono;
+    document.getElementById("sexo").value = p.sexo || 'Masculino';
+    
+    evaluarSexoPaciente();
+    pacienteEditando = index;
+    document.getElementById("menuPacientes").style.display = "none";
+    document.getElementById("historiaClinica").style.display = "block";
+    mostrarTab("ficha");
+}
+
+function eliminarPaciente(index) {
+    if (!confirm("⚠️ ¿Está completamente seguro de eliminar permanentemente este historial clínico? Esta acción no se puede deshacer.")) return;
+    let pacientes = JSON.parse(localStorage.getItem("pacientes")) || [];
+    pacientes.splice(index, 1);
+    localStorage.setItem("pacientes", JSON.stringify(pacientes));
+    cargarPacientes();
+}
+
+function cancelarHistoria() {
+    if (!confirm("¿Desea cerrar el expediente activo? Los cambios no consolidados en la base de datos se perderán.")) return;
+    mostrarMenu();
+}
+
+generarPerio();
+mostrarMenu();
+</script>
+
+</body>
+</html>
